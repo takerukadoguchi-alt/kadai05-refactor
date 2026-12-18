@@ -1,56 +1,45 @@
-# お天気5日間（Next.js 版）
+# ①課題名
+お天気5日間アプリ（Next.js 版）
 
-- 公開URL（Vercel）: https://kadai05-refactor-red.vercel.app
+## ②課題内容（どんな作品か）
+- 第4回課題の「お天気5日間」（JavaScript + jQuery）を、Next.js（16.4・React 19.3）で動くように置き換えたお天気アプリ
+- 都市を選ぶと、現在の天気・5日間の予報・気温グラフ・雨の予報・服装などのアドバイスを表示
+- 新機能：**雨雲レーダー 🛰** … 気象庁の「高解像度降水ナウキャスト」を地図に重ね、1時間前 → いま → 1時間後 の雨雲を5分ごとにアニメーション表示（▶/⏸、スライダー、「いまに戻る」ボタン付き）
+- 新機能：**気圧と体調予報 🌀** … 気圧の上がり下がりをグラフにし、3時間で何 hPa 変わるかで「安定 / やや注意 / 注意 / 警戒」の4段階を48時間先まで表示。いちばん近い注意の時間帯を「明日 11時ごろから気圧が下がりそう」のように一言で出す（基準はアプリ独自の目安で、医学的な診断ではありません）
+
+## ③アプリのデプロイURL
+https://kadai05-refactor-red.vercel.app
+
 - GitHub: https://github.com/takerukadoguchi-alt/kadai05-refactor
+- URL の末尾に `?mock` を付けると、ダミーデータ（「明日、低気圧が来る」など）で動作を確認できます
 
-第4回課題の「お天気5日間」（JavaScript + jQuery）を、Next.js で動くように置き換えたものです。
-ひな形は事前動画 V4 の見本（`PRO-course-learning/VIDEO_V4_state`）と同じ設定です（Next.js 16.4・React 19.3）。
+## ④アプリのログイン用IDまたはPassword（ある場合）
+- なし（ログイン不要）
 
-## 新機能：雨雲レーダー 🛰
+## ⑤工夫した点・こだわった点
+- jQuery で画面を直接書き換えていた所を、`useState` の状態を変えると React が画面を描き直す形に置き換えた（`loading` / `error` での出し分け、`selectedDay` / `unit` / `skyOverride` などの状態）
+- OpenWeather の API キーは `.env.local` に置き、サーバー側の Route Handler（`app/api/forecast/route.ts`）だけが OpenWeather を呼ぶようにして、キーがブラウザに出ないようにした。キーがないときはダミーデータで動く
+- 雨雲レーダーは、気象庁の「コマの時刻一覧」をサーバー側（`app/api/radar/route.ts`）で中継し、ブラウザからは CORS で読めない問題を回避。地図は Leaflet＋地理院タイル
+- 気圧の注意レベルの計算は `lib/pressure.ts` に React を使わない関数として分け、画面（`components/PressureCard.tsx`）と分離した
 
-気象庁の「高解像度降水ナウキャスト」を地図に重ね、**1時間前 → いま → 1時間後** の雨雲を 5 分ごとにアニメーションで動かします。
-都市を切り替えると地図もその場所へ移動します。▶/⏸ で再生・停止、スライダーで好きな時刻へ、「いまに戻る」で現在に戻れます。
+## ⑥難しかった点・次回トライしたいこと（又は機能）
+- 雨雲レーダーで、しばらく放置してから開くと数時間前の古いコマが出る不具合があった。時刻一覧のキャッシュが期限切れ後の最初の1回だけ古い一覧を返していたのが原因で、毎回最新を取るように直した
+- Vercel への公開で、GitHub とのログイン連携だけでは足りず、Vercel の GitHub App のインストールも必要だった。API キーは Vercel の Environment Variables に手元と同じ名前（`OPENWEATHER_API_KEY`）で登録した
+- 次回は、世界の朝食メモの方に今回学んだことを適用したい
 
-- `components/RadarCard.tsx` … 地図（Leaflet）とアニメーション。コマ番号・再生中かどうかは状態（`useState`）、Leaflet の地図や層は `useRef` で持つ
-- `app/api/radar/route.ts` … 気象庁の「コマの時刻一覧」をサーバー側で中継（ブラウザからは CORS で読めないため）。古いコマが出ないよう毎回最新を取る
-- 雨雲：気象庁 高解像度降水ナウキャストを加工して作成 ／ 地図：地理院タイル（日本国内のみ）
-
-## 新機能：気圧と体調予報 🌀
-
-気圧の上がり下がりをグラフにし、「気圧が急に変わって体調をくずしやすい時間」を 48 時間先まで予報します。
-3 時間で何 hPa 変わるかで「安定 / やや注意 / 注意 / 警戒」の 4 段階に分け、グラフの下に色の帯で表示。いちばん近い注意の時間帯を「明日 11時ごろから気圧が下がりそう」のように一言で出します。
-基準はこのアプリ独自の目安で、医学的な診断ではありません。`?mock` を付けると「明日、低気圧が来る」ダミーデータで試せます。
-
-- `components/PressureCard.tsx` … グラフ（SVG）とひとこと。Open-Meteo の地上気圧（キー不要）をブラウザから直接取る
-- `lib/pressure.ts` … 3 時間の変化量 → 注意レベル、注意の時間帯をまとめる計算（React を使わない関数）
-
-## 動かし方
-
-```bash
-npm install
-cp .env.example .env.local   # OPENWEATHER_API_KEY= に自分のキーを入れる（空ならダミーデータで動く）
-npm run dev
-```
-
-http://localhost:3000 を開きます。`?mock` を付けると、キーがあってもダミーデータで動きます（モック確認用パネルが出る）。
-
-## JS 版から変えた所
-
-| JS 版 | Next.js 版 |
-|---|---|
-| `$("#now-temp").text(...)` などで画面を直接書き換える | 状態（`useState`）を変えると、React が画面を描き直す |
-| 「読み込み中…」「取れませんでした」を `.text()` で入れ替え | `loading` / `error` の状態で出し分け |
-| 選んだ日・°C/°F・背景の class を変数や DOM で持つ | `selectedDay` / `unit` / `skyOverride` などの状態 |
-| APIキーを `js/config.js` に書き、ブラウザから OpenWeather を呼ぶ | キーは `.env.local`。`app/api/forecast/route.ts`（サーバー側）だけが OpenWeather を呼ぶので、キーがブラウザに出ない |
-| 都市を切り替えたら `load()` を呼ぶ | 地点（`target`）の状態を変えると、`useEffect` が天気を取りに行く |
-
-## ファイル
-
-- `components/WeatherApp.tsx` … 画面と状態（JS 版 `index.html` + `js/app.js` のイベント・表示）
-- `components/RainCard.tsx` `TempChart.tsx` `DaysCard.tsx` `SkyFx.tsx` … 画面の部品
-- `lib/weather.ts` … アドバイス・雨の判定など（JS 版から移した計算だけの関数）
-- `lib/mock.ts` … ダミーデータ（JS 版 `js/mock.js`）
-- `app/api/forecast/route.ts` … OpenWeather を呼ぶサーバー側の窓口
-- `components/RadarCard.tsx` `app/api/radar/route.ts` … 雨雲レーダー
-- `components/PressureCard.tsx` `lib/pressure.ts` … 気圧と体調予報
-- 天気データ：[OpenWeather](https://openweathermap.org/forecast5)、雨の予報・気圧：[Weather data by Open-Meteo.com](https://open-meteo.com/)（CC BY 4.0）
+## ⑦フリー項目（感想、シェアしたいこと等なんでも）
+- [感想]
+  - ローカルで動かしてた時は、すぐに止まってしまって、npm run devする必要があった。Vercelで公開するとそこが変わるんだろうか
+- [参考記事]
+  - 1. [Next.jsアプリをVercelにデプロイして公開する方法（Zenn）](https://zenn.dev/moton/articles/a9190b25faf3de)
+  - 2. [OpenWeather 5 day forecast API](https://openweathermap.org/forecast5)
+- [データの出典]
+  - 天気データ：[OpenWeather](https://openweathermap.org/)
+  - 雨の予報・気圧：[Weather data by Open-Meteo.com](https://open-meteo.com/)（CC BY 4.0）
+  - 雨雲：気象庁 高解像度降水ナウキャストを加工して作成 ／ 地図：地理院タイル
+- [手元での動かし方]
+  ```bash
+  npm install
+  cp .env.example .env.local   # OPENWEATHER_API_KEY= に自分のキーを入れる（空ならダミーデータで動く）
+  npm run dev
+  ```
