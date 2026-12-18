@@ -1,5 +1,8 @@
 # お天気5日間（Next.js 版）
 
+- 公開URL（Vercel）: https://kadai05-refactor-red.vercel.app
+- GitHub: https://github.com/takerukadoguchi-alt/kadai05-refactor
+
 第4回課題の「お天気5日間」（JavaScript + jQuery）を、Next.js で動くように置き換えたものです。
 ひな形は事前動画 V4 の見本（`PRO-course-learning/VIDEO_V4_state`）と同じ設定です（Next.js 16.4・React 19.3）。
 
