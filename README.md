@@ -12,6 +12,15 @@
 - `app/api/radar/route.ts` … 気象庁の「コマの時刻一覧」をサーバー側で中継（ブラウザからは CORS で読めないため）。古いコマが出ないよう毎回最新を取る
 - 雨雲：気象庁 高解像度降水ナウキャストを加工して作成 ／ 地図：地理院タイル（日本国内のみ）
 
+## 新機能：気圧と体調予報 🌀
+
+気圧の上がり下がりをグラフにし、「気圧が急に変わって体調をくずしやすい時間」を 48 時間先まで予報します。
+3 時間で何 hPa 変わるかで「安定 / やや注意 / 注意 / 警戒」の 4 段階に分け、グラフの下に色の帯で表示。いちばん近い注意の時間帯を「明日 11時ごろから気圧が下がりそう」のように一言で出します。
+基準はこのアプリ独自の目安で、医学的な診断ではありません。`?mock` を付けると「明日、低気圧が来る」ダミーデータで試せます。
+
+- `components/PressureCard.tsx` … グラフ（SVG）とひとこと。Open-Meteo の地上気圧（キー不要）をブラウザから直接取る
+- `lib/pressure.ts` … 3 時間の変化量 → 注意レベル、注意の時間帯をまとめる計算（React を使わない関数）
+
 ## 動かし方
 
 ```bash
@@ -40,4 +49,5 @@ http://localhost:3000 を開きます。`?mock` を付けると、キーがあ�
 - `lib/mock.ts` … ダミーデータ（JS 版 `js/mock.js`）
 - `app/api/forecast/route.ts` … OpenWeather を呼ぶサーバー側の窓口
 - `components/RadarCard.tsx` `app/api/radar/route.ts` … 雨雲レーダー
-- 天気データ：[OpenWeather](https://openweathermap.org/forecast5)、雨の予報：[Weather data by Open-Meteo.com](https://open-meteo.com/)（CC BY 4.0）
+- `components/PressureCard.tsx` `lib/pressure.ts` … 気圧と体調予報
+- 天気データ：[OpenWeather](https://openweathermap.org/forecast5)、雨の予報・気圧：[Weather data by Open-Meteo.com](https://open-meteo.com/)（CC BY 4.0）

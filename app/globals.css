@@ -110,6 +110,33 @@ button:hover { background: #fff; }
 #chart .pop  { fill: #2a7fd4; font-size: 11px; }
 .app.night #chart .pop { fill: #9fd4ff; }
 
+/* 気圧と体調予報 */
+.pressure-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.pressure-badge {
+    flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-width: 76px; color: #fff; font-weight: bold; font-size: 13px;
+    padding: 8px 10px; border-radius: 16px; text-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+.pressure-badge-ico { font-size: 30px; line-height: 1; text-shadow: none; }
+.pressure-msg { margin: 0; font-size: 18px; font-weight: bold; }
+.pressure-sub { margin: 2px 0 0; font-size: 13px; opacity: .7; }
+.pressure-chart svg { width: 100%; height: auto; display: block; }
+.pressure-chart text { font-size: 13px; fill: currentColor; }
+.pressure-chart .band-ico { font-size: 16px; }
+.pressure-chart .unit-label { font-size: 11px; opacity: .6; }
+.pressure-chart .grid { stroke: currentColor; opacity: .12; }
+.pressure-chart .day-line { stroke: currentColor; opacity: .3; stroke-dasharray: 4 4; }
+.pressure-chart .line { fill: none; stroke: #7b61ff; stroke-width: 3; stroke-linejoin: round; }
+.pressure-chart .past { fill: none; stroke: #7b61ff; stroke-width: 2; opacity: .4; stroke-dasharray: 5 4; }
+.pressure-chart .now-line { stroke: #ff6b3d; stroke-width: 2; }
+.pressure-chart .now-dot { fill: #ff6b3d; }
+.pressure-chart .now-label { fill: #ff6b3d; font-weight: bold; font-size: 12px; }
+.app.night .pressure-chart .line, .app.night .pressure-chart .past { stroke: #b3a4ff; }
+.pressure-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 12px; margin-top: 4px; }
+.pressure-legend i { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 22px; border-radius: 6px; margin-right: 4px; font-style: normal; font-size: 14px; vertical-align: middle; }
+.pressure-legend small { opacity: .6; font-size: 11px; }
+.pressure-note { margin: 8px 0 0; font-size: 11px; opacity: .6; }
+
 /* 5日間 */
 .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .day {
