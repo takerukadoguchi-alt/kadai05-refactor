@@ -1,0 +1,144 @@
+/* JS版 css/style.css を移したもの。背景の class は body ではなく .app（WeatherApp の一番外の div）に付ける */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: #1d2433;
+}
+.app {
+    min-height: 100vh;
+    transition: background 1s ease;
+    background-attachment: fixed;
+}
+
+/* ---- 天気ごとの背景 ---- */
+.app.sky-clear   { background: linear-gradient(180deg, #4aa8ff 0%, #9fd4ff 60%, #fff3c4 100%); }
+.app.sky-clouds  { background: linear-gradient(180deg, #8a9bb0 0%, #c3ccd8 70%, #e6eaef 100%); }
+.app.sky-rain    { background: linear-gradient(180deg, #4b5868 0%, #6f7d8f 60%, #9aa6b4 100%); }
+.app.sky-snow    { background: linear-gradient(180deg, #b9c8da 0%, #e3ebf4 70%, #ffffff 100%); }
+.app.sky-thunder { background: linear-gradient(180deg, #23263a 0%, #3e4360 70%, #5b6080 100%); }
+.app.night       { background: linear-gradient(180deg, #0b1330 0%, #1c2a5a 70%, #34407a 100%); color: #e8ecff; }
+.app.night.sky-rain, .app.night.sky-thunder { background: linear-gradient(180deg, #0a0d18 0%, #1d2335 100%); }
+
+/* ---- 演出レイヤー ---- */
+#fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.drop {
+    position: absolute; top: -20px; width: 2px; height: 18px;
+    background: rgba(255,255,255,.55);
+    animation: fall linear infinite;
+}
+.flake {
+    position: absolute; top: -20px; color: #fff; font-size: 14px;
+    text-shadow: 0 0 3px rgba(0,0,0,.2);
+    animation: snow linear infinite;
+}
+.star {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%;
+    background: #fff; animation: twinkle 2.5s ease-in-out infinite;
+}
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 6s infinite; }
+@keyframes fall    { to { transform: translateY(110vh); } }
+@keyframes snow    { to { transform: translateY(110vh) translateX(40px) rotate(180deg); } }
+@keyframes twinkle { 50% { opacity: .2; } }
+@keyframes flash   { 0%, 92%, 96%, 100% { opacity: 0; } 94% { opacity: .5; } }
+
+/* ---- レイアウト ---- */
+.wrap { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 24px 16px 60px; }
+.top h1 { margin: 0 0 12px; font-size: 28px; }
+.place { margin: -6px 0 12px; font-size: 14px; opacity: .9; }
+.place a { color: inherit; font-size: 12px; margin-left: 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+button {
+    font: inherit; cursor: pointer; border: none; border-radius: 999px;
+    padding: 6px 14px; background: rgba(255,255,255,.7); color: #1d2433;
+}
+button:hover { background: #fff; }
+.chips button.active { background: #1d2433; color: #fff; }
+.unit { font-weight: bold; min-width: 56px; }
+.mode { margin: 8px 0 0; font-size: 12px; opacity: .85; }
+.mode .badge { background: #ff8a00; color: #fff; border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
+
+.card {
+    background: rgba(255,255,255,.82);
+    backdrop-filter: blur(6px);
+    border-radius: 16px; padding: 16px 20px; margin-top: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.08);
+    color: #1d2433;
+}
+.app.night .card { background: rgba(20,28,60,.75); color: #e8ecff; }
+.card h2 { margin: 0 0 10px; font-size: 17px; }
+.card h2 small { font-weight: normal; opacity: .6; font-size: 12px; }
+
+/* いまの天気 */
+.now { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.now-main { display: flex; align-items: center; gap: 8px; }
+.now-main img { width: 110px; height: 110px; }
+.big { font-size: 56px; font-weight: bold; line-height: 1; }
+.desc { font-size: 18px; margin-top: 4px; }
+.now-detail { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, auto); gap: 6px 24px; }
+.now-detail b { margin-left: 6px; }
+
+/* アドバイス */
+.advice { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.advice .card { margin-top: 16px; }
+.tip { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; }
+.tip-ico { font-size: 26px; }
+.tip small { opacity: .6; }
+.tip p { margin: 2px 0 0; font-weight: bold; font-size: 14px; line-height: 1.4; }
+
+/* この後の雨 */
+.rain-msg { margin: 0; font-size: 20px; font-weight: bold; }
+.rain-sub { margin: 4px 0 10px; font-size: 13px; opacity: .7; }
+.rain-bars { display: flex; align-items: flex-end; gap: 4px; height: 92px; }
+.rbar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.rfill { width: 100%; border-radius: 4px 4px 0 0; background: rgba(0,0,0,.12); }
+.app.night .rfill { background: rgba(255,255,255,.2); }
+.rfill.wet { background: linear-gradient(180deg, #2a7fd4, #4aa8ff); }
+.rbar small { height: 16px; font-size: 11px; margin-top: 2px; white-space: nowrap; }
+.credit { margin: 8px 0 0; font-size: 11px; opacity: .6; }
+.credit a { color: inherit; }
+
+/* グラフ */
+#chart svg { width: 100%; height: auto; display: block; }
+#chart .line { fill: none; stroke: #ff6b3d; stroke-width: 3; }
+#chart .dot  { fill: #ff6b3d; }
+#chart .bar  { fill: #4aa8ff; opacity: .35; }
+#chart text  { font-size: 13px; fill: currentColor; }
+#chart .pop  { fill: #2a7fd4; font-size: 11px; }
+.app.night #chart .pop { fill: #9fd4ff; }
+
+/* 5日間 */
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.day {
+    text-align: center; padding: 10px 4px; border-radius: 12px; cursor: pointer;
+    background: rgba(0,0,0,.04); border: 2px solid transparent; transition: .2s;
+}
+.app.night .day { background: rgba(255,255,255,.06); }
+.day:hover { transform: translateY(-2px); }
+.day.active { border-color: #4aa8ff; }
+.day img { width: 56px; height: 56px; }
+.day .max { color: #e5483b; font-weight: bold; }
+.day .min { color: #2a7fd4; font-weight: bold; }
+.app.night .day .min { color: #9fd4ff; }
+.day .p { font-size: 12px; opacity: .7; }
+
+/* 3時間ごと（サンプルの #view） */
+.hours { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 4px; }
+.hours > div {
+    flex: 0 0 auto; text-align: center; padding: 8px 10px; border-radius: 10px;
+    background: rgba(0,0,0,.04); font-size: 13px; min-width: 76px;
+}
+.app.night .hours > div { background: rgba(255,255,255,.06); }
+.hours img { width: 44px; }
+.bold { font-weight: bold; }
+
+.debug button { padding: 4px 10px; margin: 2px; background: #eef1f6; }
+.app.night .debug button { background: #2b3870; color: #fff; }
+
+@media (max-width: 560px) {
+    .days { grid-template-columns: repeat(5, minmax(60px, 1fr)); overflow-x: auto; }
+    .big { font-size: 44px; }
+}
