@@ -37,3 +37,10 @@ export type RainData = {
 
 export type Sky = "clear" | "clouds" | "rain" | "snow" | "thunder";
 export type Unit = "C" | "F";
+
+// 雨雲レーダー（気象庁ナウキャスト）の 1 コマ
+export type RadarFrame = {
+  time: string; // ISO 時刻
+  forecast: boolean; // true = 予測（これから）、false = 実況（これまで）
+  url: string; // 地図タイルの URL（{z}/{x}/{y} を Leaflet が埋める）
+};

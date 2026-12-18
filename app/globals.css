@@ -142,3 +142,29 @@ button:hover { background: #fff; }
     .days { grid-template-columns: repeat(5, minmax(60px, 1fr)); overflow-x: auto; }
     .big { font-size: 44px; }
 }
+
+/* 雨雲レーダー */
+.radar-wrap { position: relative; border-radius: 12px; overflow: hidden; }
+.radar-map { height: 380px; background: #dfe6ee; }
+.radar-time {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1000;
+    background: rgba(29,36,51,.85); color: #fff; padding: 4px 12px; border-radius: 999px;
+    font-size: 14px; white-space: nowrap; pointer-events: none;
+}
+.radar-time b { font-size: 17px; margin-right: 4px; }
+.radar-time.future { background: rgba(255,107,61,.92); }
+.radar-controls { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.radar-controls button { background: #eef1f6; white-space: nowrap; }
+.radar-controls > button:first-child { width: 44px; font-size: 16px; }
+.app.night .radar-controls button { background: #2b3870; color: #fff; }
+.radar-slider { position: relative; flex: 1; padding-bottom: 16px; }
+.radar-slider input { width: 100%; accent-color: #ff6b3d; }
+.radar-now {
+    position: absolute; bottom: 0; transform: translateX(-50%);
+    font-size: 11px; font-weight: bold; color: #2a7fd4;
+}
+.app.night .radar-now { color: #9fd4ff; }
+.radar-error { margin: 8px 0 0; font-weight: bold; }
+.radar-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 11px; opacity: .8; align-items: center; }
+.radar-legend i { display: inline-block; width: 14px; height: 10px; margin-right: 3px; border: 1px solid rgba(0,0,0,.15); vertical-align: middle; }
+@media (max-width: 560px) { .radar-map { height: 300px; } }

@@ -32,6 +32,7 @@ import SkyFx from "./SkyFx";
 import TempChart from "./TempChart";
 import DaysCard from "./DaysCard";
 import RainCard from "./RainCard";
+import RadarCard from "./RadarCard";
 
 type Target = { key: CityKey; lat: number; lon: number; name: string };
 
@@ -249,6 +250,7 @@ export default function WeatherApp() {
         )}
 
         <RainCard loading={rainLoading} error={rainError} data={rain} nowMs={rainAt} />
+        <RadarCard lat={target.lat} lon={target.lon} />
 
         {now && (
           <>
