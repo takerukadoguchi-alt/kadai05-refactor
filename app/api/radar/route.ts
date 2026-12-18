@@ -21,9 +21,11 @@ function toIso(utc: string) {
 const tileUrl = (t: TargetTime) => `${BASE}/${t.basetime}/none/${t.validtime}/surf/hrpns/{z}/{x}/{y}.png`;
 
 async function getTimes(name: "N1" | "N2"): Promise<TargetTime[]> {
-  // 気象庁側も 60 秒キャッシュなので、こちらも 60 秒は同じ結果を使い回す
+  // 毎回いちばん新しい一覧を取る。
+  // （Next.js の revalidate でキャッシュすると、期限切れ後の最初の 1 回は古い一覧が返り、
+  //   しばらく放置した後に開くと何時間も前のレーダーが出てしまうため。呼ぶのはページを開いたときと 5 分ごとだけ）
   const res = await fetch(`${BASE}/targetTimes_${name}.json`, {
-    next: { revalidate: 60 },
+    cache: "no-store",
     signal: AbortSignal.timeout(5000),
   });
   if (!res.ok) throw new Error(`${res.status}`);
